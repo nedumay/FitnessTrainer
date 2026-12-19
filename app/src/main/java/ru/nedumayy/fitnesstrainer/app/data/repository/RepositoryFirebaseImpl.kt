@@ -83,6 +83,12 @@ class RepositoryFirebaseImpl @Inject constructor(
         Log.d("Dashboard account user", "rep.impl return $data")
         return data
     }
+
+    override suspend fun updateUserProfile(id: String, nickname: String, weight: String, targetWeight: String, height: String) {
+        usersReference.child(id).updateChildren(
+            mapOf("nickname" to nickname, "weight" to weight, "targetWeight" to targetWeight, "height" to height)
+        ).await()
+    }
     // Login account with Firebase
     override suspend fun loginUserToFirebase(email: String, password: String): String {
         return suspendCoroutine {

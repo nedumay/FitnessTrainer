@@ -15,6 +15,7 @@ interface RepositoryFirebase {
     fun deleteUserFromFirebase(id: String)
     //Get user from Firebase.
     suspend fun getUserFromFirebase(id: String): User?
+    suspend fun updateUserProfile(id: String, nickname: String, weight: String, targetWeight: String, height: String)
     //Login user to Firebase with email and password.
     suspend fun loginUserToFirebase(email: String, password: String): String
     //Reset password user to Firebase.

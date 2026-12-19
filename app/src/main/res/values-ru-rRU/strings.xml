@@ -55,6 +55,10 @@
     <string name="time">Время</string>
     <string name="create">Создать</string>
     <string name="settings">Настройки</string>
+    <string name="edit_profile">Изменить профиль</string>
+    <string name="nickname_label">Никнейм</string>
+    <string name="profile_saved">Профиль обновлён</string>
+    <string name="profile_save_error">Не удалось обновить профиль</string>
     <string name="name">Имя</string>
     <string name="last_name">Фамилия</string>
     <string name="date_of_birth">Дата рождения</string>

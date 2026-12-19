@@ -63,6 +63,10 @@
     <string name="output">Output</string>
     <string name="delete_profile">Delete profile</string>
     <string name="my_profile">My profile</string>
+    <string name="edit_profile">Edit profile</string>
+    <string name="nickname_label">Nickname</string>
+    <string name="profile_saved">Profile updated</string>
+    <string name="profile_save_error">Could not update profile</string>
     <string name="workout_schedule">Workout schedule</string>
     <string name="workouts_completed_this_week">Number of workouts this week -</string>
     <string name="daily_trainings">Daily trainings</string>

@@ -9,6 +9,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.text.InputType
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
@@ -80,6 +83,7 @@ class SettingsFragment : Fragment() {
         }
 
         userInfoObserver()
+        binding.buttonEditProfile.setOnClickListener { showEditProfileDialog() }
         //Выход из аккаунта
         logOutAccount(alertDialog)
         // Удаление аккаунта
@@ -89,6 +93,52 @@ class SettingsFragment : Fragment() {
             launchDashboardFragment()
         }
         onBackFragment()
+    }
+
+    private fun showEditProfileDialog() {
+        val user = (viewModel.userInfo.value as? Resource.Success)?.data ?: return
+        val context = requireContext()
+        val container = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 8, 48, 0) }
+        fun field(label: String, value: String, numeric: Boolean = false): EditText {
+            val input = EditText(context).apply {
+                hint = label
+                setText(value.filterNot { it.isLetter() }.trim())
+                if (numeric) inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            }
+            if (!numeric) input.setText(value)
+            container.addView(input)
+            return input
+        }
+        val nickname = field(getString(R.string.nickname_label), user.nickname)
+        val weight = field(getString(R.string.weight), user.weight, true)
+        val target = field(getString(R.string.target_weight_label), user.targetWeight, true)
+        val height = field(getString(R.string.height), user.height, true)
+        AlertDialog.Builder(context).setTitle(R.string.edit_profile).setView(container)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.save, null).create().also { dialog ->
+                dialog.setOnShowListener {
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                        val n = nickname.text.toString().trim()
+                        val w = weight.text.toString().trim().replace(',', '.')
+                        val t = target.text.toString().trim().replace(',', '.')
+                        val h = height.text.toString().trim().replace(',', '.')
+                        val wv = w.toDoubleOrNull(); val tv = t.toDoubleOrNull(); val hv = h.toDoubleOrNull()
+                        if (n.isBlank() || wv == null || wv !in 25.0..300.0 ||
+                            tv == null || tv !in 25.0..300.0 ||
+                            hv == null || hv !in 100.0..250.0
+                        ) {
+                            Toast.makeText(context, "Enter a nickname, weights 25–300 kg and height 100–250 cm", Toast.LENGTH_LONG).show()
+                            return@setOnClickListener
+                        }
+                        viewModel.updateProfile(currentUserId, n, w, t, h) { success, error ->
+                            if (!isAdded) return@updateProfile
+                            Toast.makeText(requireContext(), if (success) getString(R.string.profile_saved) else error ?: getString(R.string.profile_save_error), Toast.LENGTH_SHORT).show()
+                            if (success) dialog.dismiss()
+                        }
+                    }
+                }
+                dialog.show()
+            }
     }
 
     private fun onBackFragment() {

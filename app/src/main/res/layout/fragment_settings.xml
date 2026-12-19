@@ -70,7 +70,6 @@
         app:layout_constraintStart_toEndOf="@+id/materialCardView"
         tools:text="Pavel Surodeykin" />
 
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/constraintLayout"
         android:layout_width="match_parent"
@@ -270,6 +269,19 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tlEmail" />
+
+        <TextView
+            android:id="@+id/buttonEditProfile"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="@string/edit_profile"
+            android:textAppearance="@style/forgot_password"
+            android:textSize="21sp"
+            app:layout_constraintEnd_toEndOf="@+id/buttonOutput"
+            app:layout_constraintStart_toStartOf="@+id/buttonOutput"
+            app:layout_constraintTop_toBottomOf="@+id/divEmail" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonOutput"
