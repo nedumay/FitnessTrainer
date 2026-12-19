@@ -19,7 +19,7 @@ android {
     compileSdk 36
     namespace 'ru.nedumayy.fitnesstrainer'
     defaultConfig {
-        applicationId "ru.nedumayy.fitnesstrainer"
+        applicationId "com.example.testproject"
         minSdk 27
         targetSdk 34
         versionCode 8
