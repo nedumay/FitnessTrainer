@@ -9,7 +9,7 @@ import ru.nedumayy.fitnesstrainer.app.domain.model.notification.NotificationDash
 interface RepositoryNotification {
 
     // Add Notification item
-    suspend fun addNotificationItem(notificationItem: NotificationDashboard)
+    suspend fun addNotificationItem(notificationItem: NotificationDashboard): NotificationDashboard
     // Add List of Notification items
     suspend fun addNotificationItems(notificationItems: List<NotificationDashboard>)
 
@@ -33,6 +33,8 @@ interface RepositoryNotification {
 
     // Get Notification list
     suspend fun getNotificationList(idUser: String): List<NotificationDashboard>
+
+    suspend fun getAllNotificationItems(): List<NotificationDashboard>
 
     // Clear data base
     suspend fun clearDataBase()

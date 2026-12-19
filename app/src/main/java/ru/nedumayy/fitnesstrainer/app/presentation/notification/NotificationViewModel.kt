@@ -7,6 +7,7 @@ import ru.nedumayy.fitnesstrainer.app.domain.model.notification.NotificationDash
 import ru.nedumayy.fitnesstrainer.app.domain.usecase.notification.AddNotificationItemUseCase
 import ru.nedumayy.fitnesstrainer.app.domain.usecase.notification.ClearAllNotificationFromDbUseCase
 import ru.nedumayy.fitnesstrainer.app.domain.usecase.notification.GetNotificationItemUseCase
+import ru.nedumayy.fitnesstrainer.app.domain.usecase.notification.GetAllNotificationItemsUseCase
 import ru.nedumayy.fitnesstrainer.app.domain.usecase.notification.UpdateNotificationItemUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +19,8 @@ class NotificationViewModel @Inject constructor(
     private val addNotificationItemUseCase: AddNotificationItemUseCase,
     private val getNotificationItemUseCase: GetNotificationItemUseCase,
     private val updateNotificationItemUseCase: UpdateNotificationItemUseCase,
-    private val clearAllNotificationFromDbUseCase: ClearAllNotificationFromDbUseCase
+    private val clearAllNotificationFromDbUseCase: ClearAllNotificationFromDbUseCase,
+    private val getAllNotificationItemsUseCase: GetAllNotificationItemsUseCase
 
 ) : ViewModel() {
 
@@ -59,14 +61,16 @@ class NotificationViewModel @Inject constructor(
 
     fun addNotificationItem(
         idUser: String, name: String, hour: Int, minute: Int, days: List<String>,
-        countDay: Int, countWeek: Int
+        countDay: Int, countWeek: Int,
+        onSuccess: ((NotificationDashboard) -> Unit)? = null
     ) {
         viewModelScope.launch {
             val notificationItemDashboard = NotificationDashboard(
                 idUser = idUser, name = name, hour = hour, minute = minute,
                 days = days, countDay = countDay, countWeek = countWeek
             )
-            addNotificationItemUseCase.invoke(notificationItemDashboard)
+            val savedItem = addNotificationItemUseCase.invoke(notificationItemDashboard)
+            onSuccess?.invoke(savedItem)
         }
     }
 
@@ -83,8 +87,10 @@ class NotificationViewModel @Inject constructor(
         }
     }
 
-    fun clearAllNotification() {
+    fun clearAllNotification(onItemsLoaded: (List<NotificationDashboard>) -> Unit) {
         viewModelScope.launch {
+            val items = getAllNotificationItemsUseCase.invoke()
+            onItemsLoaded(items)
             clearAllNotificationFromDbUseCase.invoke()
         }
     }

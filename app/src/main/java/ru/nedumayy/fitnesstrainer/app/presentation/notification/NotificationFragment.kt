@@ -196,32 +196,17 @@ class NotificationFragment : Fragment() {
                         days = listDays,
                         countDay = countDay,
                         countWeek = countWeek
-                    )
-                    viewModel.getNotificationItem(name)
-                    viewModel.notificationInfoAlarm.onEach {
-                        when (it) {
-                            is Resource.Loading -> {
-                                // Исправить!!!
-                            }
-
-                            is Resource.Success -> {
-                                Log.d(
-                                    "NotificationCreateAlarm",
-                                    "AlarmScheduler.scheduleAlarmsForReminder: ${it.data}"
-                                )
-                                AlarmScheduler.scheduleAlarmsForReminder(
-                                    requireContext().applicationContext,
-                                    it.data
-                                )
-                            }
-
-                            is Resource.Error -> {
-                                Log.d("NotificationCreateAlarm", it.message)
-                                Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT)
-                                    .show()
-                            }
-                        }
-                    }.launchIn(lifecycleScope)
+                    ) { savedNotification ->
+                        Log.d(
+                            "NotificationCreateAlarm",
+                            "AlarmScheduler.scheduleAlarmsForReminder: $savedNotification"
+                        )
+                        AlarmScheduler.scheduleAlarmsForReminder(
+                            requireContext().applicationContext,
+                            savedNotification
+                        )
+                        launchBackDashboard()
+                    }
                 }
 
                 EDIT_KEY -> {
@@ -255,9 +240,9 @@ class NotificationFragment : Fragment() {
                         requireContext().applicationContext,
                         notificationDashboard
                     )
+                    launchBackDashboard()
                 }
             }
-            launchBackDashboard()
         }
 
         binding.clearAllNotifications.setOnClickListener {
@@ -345,25 +330,13 @@ class NotificationFragment : Fragment() {
 
     private fun cancelAllNotifications() {
 
-        val alarmManager = requireContext().getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val intent = Intent(requireContext(), NotificationReceiver::class.java)
-        val pendingIntent =
-            PendingIntent.getBroadcast(
-                requireContext(),
-                0,
-                intent,
-                PendingIntent.FLAG_MUTABLE
-            )
-
-        if (pendingIntent != null) {
-            alarmManager.cancel(pendingIntent)
-            pendingIntent.cancel()
-            val notificationManager =
-                NotificationManagerCompat.from(this.requireContext())
-            notificationManager.cancelAll()
+        viewModel.clearAllNotification { items ->
+            val appContext = requireContext().applicationContext
+            items.forEach { item ->
+                AlarmScheduler.cancelAlarmsForReminder(appContext, item)
+            }
+            NotificationManagerCompat.from(appContext).cancelAll()
         }
-
-        viewModel.clearAllNotification()
         initAddDefaultTime()
         clearView()
 

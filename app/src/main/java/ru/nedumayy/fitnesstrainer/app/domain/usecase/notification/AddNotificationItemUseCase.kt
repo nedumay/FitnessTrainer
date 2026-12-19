@@ -6,6 +6,7 @@ import javax.inject.Inject
 
 class AddNotificationItemUseCase @Inject constructor(private val repository: RepositoryNotification) {
 
-    suspend operator fun invoke(notificationItem: NotificationDashboard) = repository.addNotificationItem(notificationItem)
+    suspend operator fun invoke(notificationItem: NotificationDashboard): NotificationDashboard =
+        repository.addNotificationItem(notificationItem)
 
 }

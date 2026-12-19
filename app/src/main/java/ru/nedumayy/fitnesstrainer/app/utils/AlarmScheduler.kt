@@ -5,7 +5,6 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.util.Log
 import ru.nedumayy.fitnesstrainer.R
 import ru.nedumayy.fitnesstrainer.app.common.NOTIFICATION_ITEM_COUNT_DAY_KEY
 import ru.nedumayy.fitnesstrainer.app.common.NOTIFICATION_ITEM_COUNT_WEEK_KEY
@@ -21,15 +20,38 @@ import java.util.Locale
 
 object AlarmScheduler {
 
+    fun cancelAlarmsForReminder(context: Context, notificationDashboard: NotificationDashboard) {
+        val alarmMgr = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val days = context.resources.getStringArray(R.array.days)
+        notificationDashboard.days.forEach { day ->
+            val dayOfWeek = getDayOfWeek(days, day)
+            if (day.isNotEmpty() && dayOfWeek != INVALID_DAY) {
+                val requestCode = notificationDashboard.id * 10 + dayOfWeek
+                createPendingIntent(context, notificationDashboard, day, requestCode).let {
+                    alarmMgr.cancel(it)
+                    it.cancel()
+                }
+            }
+        }
+    }
+
     fun scheduleAlarmsForReminder(context: Context, notificationDashboard: NotificationDashboard) {
         val alarmMgr = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val days = context.resources.getStringArray(R.array.days)
+
         if (notificationDashboard.days.isNotEmpty()) {
             for (index in notificationDashboard.days.indices) {
                 val day = notificationDashboard.days[index]
                 if (day.isNotEmpty()) {
-                    val alarmIntent = createPendingIntent(context, notificationDashboard, day)
                     val dayOfWeek = getDayOfWeek(days, day)
+                    if (dayOfWeek == INVALID_DAY) continue
+                    val requestCode = notificationDashboard.id * 10 + dayOfWeek
+                    val alarmIntent = createPendingIntent(
+                        context,
+                        notificationDashboard,
+                        day,
+                        requestCode
+                    )
                     scheduleAlarm(notificationDashboard, dayOfWeek, alarmIntent, alarmMgr)
                 }
             }
@@ -45,17 +67,18 @@ object AlarmScheduler {
             day.equals(days[4], ignoreCase = true) -> Calendar.THURSDAY
             day.equals(days[5], ignoreCase = true) -> Calendar.FRIDAY
             day.equals(days[6], ignoreCase = true) -> Calendar.SATURDAY
-            else -> Calendar.SUNDAY
+            else -> INVALID_DAY
         }
-
     }
+
+    private const val INVALID_DAY = -1
 
     private fun createPendingIntent(
         context: Context,
         notificationDashboard: NotificationDashboard,
-        day: String
+        day: String,
+        requestCode: Int
     ): PendingIntent {
-        Log.d("NotificationCreateAlarm", "notificationDashboard: $notificationDashboard")
         val intent = Intent(context.applicationContext, NotificationReceiver::class.java).apply {
             putExtra(NOTIFICATION_ITEM_ID_KEY, notificationDashboard.id)
             putExtra(NOTIFICATION_ITEM_ID_USER_KEY, notificationDashboard.idUser)
@@ -69,57 +92,36 @@ object AlarmScheduler {
         }
         return PendingIntent.getBroadcast(
             context,
-            notificationDashboard.id,
+            requestCode,
             intent,
-            PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }
 
-    private fun shouldNotifyToday(
-        dayOfWeek: Int,
-        today: Calendar,
-        dataTimeToAlarm: Calendar
-    ): Boolean {
-        return dayOfWeek == today.get(Calendar.DAY_OF_WEEK) &&
-                today.get(Calendar.HOUR_OF_DAY) <= dataTimeToAlarm.get(Calendar.HOUR_OF_DAY) &&
-                today.get(Calendar.MINUTE) <= dataTimeToAlarm.get(Calendar.MINUTE)
-
-    }
-
-
-
     @SuppressLint("ScheduleExactAlarm")
     private fun scheduleAlarm(
-        notificationDashboard: NotificationDashboard, dayOfWeek: Int,
-        alarmIntent: PendingIntent, alarmMgr: AlarmManager
+        notificationDashboard: NotificationDashboard,
+        dayOfWeek: Int,
+        alarmIntent: PendingIntent,
+        alarmMgr: AlarmManager
     ) {
-
-        val dataTimeToAlarm = Calendar.getInstance(Locale.getDefault())
-        dataTimeToAlarm.timeInMillis = System.currentTimeMillis()
-        dataTimeToAlarm.set(Calendar.HOUR_OF_DAY, notificationDashboard.hour)
-        dataTimeToAlarm.set(Calendar.MINUTE, notificationDashboard.minute)
-        dataTimeToAlarm.set(Calendar.SECOND, 0)
-        dataTimeToAlarm.set(Calendar.MILLISECOND, 0)
-        dataTimeToAlarm.set(Calendar.DAY_OF_WEEK, dayOfWeek)
-
-
-        val today = Calendar.getInstance(Locale.getDefault())
-        if (shouldNotifyToday(dayOfWeek, today, dataTimeToAlarm)) {
-            alarmMgr.setRepeating(
-                AlarmManager.RTC_WAKEUP,
-                dataTimeToAlarm.timeInMillis,
-                AlarmManager.INTERVAL_DAY * 7,
-                //(1000 * 60 * 60 * 24 * 7).toLong(),
-                alarmIntent
-            )
-            return
+        val now = Calendar.getInstance(Locale.getDefault())
+        val alarmTime = Calendar.getInstance(Locale.getDefault()).apply {
+            set(Calendar.HOUR_OF_DAY, notificationDashboard.hour)
+            set(Calendar.MINUTE, notificationDashboard.minute)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            set(Calendar.DAY_OF_WEEK, dayOfWeek)
         }
-        dataTimeToAlarm.roll(Calendar.WEEK_OF_YEAR, 1)
+
+        if (alarmTime.get(Calendar.DAY_OF_WEEK) != dayOfWeek || !alarmTime.after(now)) {
+            alarmTime.add(Calendar.DAY_OF_YEAR, 7)
+        }
+
         alarmMgr.setRepeating(
             AlarmManager.RTC_WAKEUP,
-            dataTimeToAlarm.timeInMillis,
+            alarmTime.timeInMillis,
             AlarmManager.INTERVAL_DAY * 7,
-            //(1000 * 60 * 60 * 24 * 7).toLong(),
             alarmIntent
         )
     }

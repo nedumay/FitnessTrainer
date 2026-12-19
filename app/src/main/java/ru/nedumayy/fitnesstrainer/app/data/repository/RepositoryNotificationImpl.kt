@@ -14,8 +14,12 @@ class RepositoryNotificationImpl @Inject constructor(
     private val mapper: MapperNotification,
     private val notificationDao: NotificationDao
 ) : RepositoryNotification {
-    override suspend fun addNotificationItem(notificationItem: NotificationDashboard) {
-        notificationDao.addNotificationItem(mapper.mapEntityToDbModel(notificationItem))
+
+    override suspend fun getAllNotificationItems(): List<NotificationDashboard> =
+        notificationDao.getAllNotificationItems().map(mapper::mapDbModelToEntity)
+    override suspend fun addNotificationItem(notificationItem: NotificationDashboard): NotificationDashboard {
+        val id = notificationDao.addNotificationItem(mapper.mapEntityToDbModel(notificationItem))
+        return notificationItem.copy(id = id.toInt())
     }
 
     override suspend fun addNotificationItems(notificationItems: List<NotificationDashboard>) {

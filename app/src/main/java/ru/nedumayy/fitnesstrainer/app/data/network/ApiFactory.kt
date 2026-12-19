@@ -16,7 +16,7 @@ import java.util.concurrent.TimeUnit
 
 object ApiFactory {
 
-    private const val BASE_URL = "https://api.myjson.online/v2/records/"
+    private val BASE_URL = BuildConfig.BASE_URL
 
     // 1. Создаём логгер OkHttp
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
@@ -39,9 +39,9 @@ object ApiFactory {
             chain.proceed(request)
         }
         .addInterceptor(loggingInterceptor)
-        .connectTimeout(180, TimeUnit.SECONDS)
-        .writeTimeout(300, TimeUnit.SECONDS)
-        .readTimeout(180, TimeUnit.SECONDS)
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .writeTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
         .retryOnConnectionFailure(true)
         .build()
 
@@ -56,6 +56,5 @@ object ApiFactory {
         )
         .build()
 
-    // 4. Создаём сервис
     val apiService: ApiService = retrofit.create(ApiService::class.java)
 }

@@ -14,6 +14,7 @@ import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.tasks.await
+import ru.nedumayy.fitnesstrainer.BuildConfig
 import javax.inject.Inject
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -28,9 +29,7 @@ class RepositoryFirebaseImpl @Inject constructor(
 ) : RepositoryFirebase {
 
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
-    private val dataBase: FirebaseDatabase = FirebaseDatabase.getInstance(
-        "https://fitness-trainer-c88fe-default-rtdb.europe-west1.firebasedatabase.app/"
-    )
+    private val dataBase: FirebaseDatabase = FirebaseDatabase.getInstance(BuildConfig.FIREBASE_DB_URL)
     private val usersReference: DatabaseReference = dataBase.getReference("Users")
 
     //Add user to Firebase.

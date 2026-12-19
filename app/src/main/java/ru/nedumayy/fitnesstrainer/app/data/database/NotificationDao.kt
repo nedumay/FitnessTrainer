@@ -19,8 +19,11 @@ interface NotificationDao {
     @Query("SELECT * FROM notification_dashboard WHERE id=:id AND idUser=:idUser")
     suspend fun getNotificationItem(id: Int, idUser: String): NotificationDashboardDbModel?
 
+    @Query("SELECT * FROM notification_dashboard")
+    suspend fun getAllNotificationItems(): List<NotificationDashboardDbModel>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun addNotificationItem(notificationItem: NotificationDashboardDbModel)
+    suspend fun addNotificationItem(notificationItem: NotificationDashboardDbModel): Long
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun addNotificationItems(notificationItems: List<NotificationDashboardDbModel>)
