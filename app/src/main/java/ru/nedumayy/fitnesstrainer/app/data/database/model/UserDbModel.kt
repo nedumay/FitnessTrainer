@@ -10,6 +10,7 @@ data class UserDbModel(
     var id: String? = "",
     var name: String? = "",
     var lastName: String? = "",
+    var nickname: String? = null,
     var gender: Boolean? = false,
     var dateOfBirth: String? = "",
     var height: String? = "",

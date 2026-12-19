@@ -91,27 +91,7 @@
                     style="@style/input_edit_text"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:hint="@string/your_name" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilLastNameRegistration"
-                style="@style/text_input_layout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:layout_marginTop="24dp"
-                android:layout_marginEnd="24dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/tilNameRegistration">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/editTextLastNameRegistration"
-                    style="@style/input_edit_text"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:hint="@string/last_name_edit" />
+                    android:hint="@string/nickname" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -127,7 +107,7 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_bias="0.5"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/tilLastNameRegistration"
+                app:layout_constraintTop_toBottomOf="@+id/tilNameRegistration"
                 app:layout_constraintVertical_chainStyle="spread_inside">
 
                 <com.google.android.material.textfield.TextInputEditText

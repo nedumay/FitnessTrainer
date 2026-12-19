@@ -7,6 +7,7 @@ data class User(
     var id: String? = "",
     var name: String,
     var lastName: String,
+    var nickname: String = name,
     var gender: Boolean,
     var dateOfBirth: String,
     var height: String,

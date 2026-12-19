@@ -12,6 +12,7 @@
     <string name="please_ente">Please, enter your e-mail address. We will send you message to reset your password</string>
     <string name="send">Send</string>
     <string name="your_name">Your name*</string>
+    <string name="nickname">Nickname*</string>
     <string name="last_name_edit">Last name*</string>
     <string name="data_of_birth">Date of birth*</string>
     <string name="tell_us_abo">Tell us about yourself</string>

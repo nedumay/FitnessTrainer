@@ -13,6 +13,7 @@
     <string name="please_ente">Пожалуйста, введите свой адрес электронной почты. Мы вышлем вам сообщение для восстановления пароля!</string>
     <string name="send">Отправить</string>
     <string name="your_name">Имя*</string>
+    <string name="nickname">Никнейм*</string>
     <string name="last_name_edit">Фамилия*</string>
     <string name="data_of_birth">Дата рождения*</string>
     <string name="tell_us_abo">Расскажите о себе</string>

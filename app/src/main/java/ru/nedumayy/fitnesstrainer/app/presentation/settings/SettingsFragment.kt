@@ -162,9 +162,9 @@ class SettingsFragment : Fragment() {
                     binding.constraintLayout.visibility = View.VISIBLE
                     binding.materialCardView.visibility = View.VISIBLE
                     binding.progressBar.visibility = View.GONE
-                    binding.textName.text = "${it.data.name} ${it.data.lastName}"
-                    binding.textNameUser.text = it.data.name
-                    binding.textLastNameUser.text = it.data.lastName
+                    binding.textName.text = it.data.nickname
+                    binding.textNameUser.text = it.data.nickname
+                    binding.textLastNameUser.text = ""
                     binding.textDate.text = it.data.dateOfBirth
                     binding.textWeight.text = it.data.weight
                     binding.textHeight.text = it.data.height

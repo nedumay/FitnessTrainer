@@ -34,6 +34,7 @@ class RegistrationFourViewModel @Inject constructor(
             email = email,
             name = name,
             lastName = lastName,
+            nickname = name,
             dateOfBirth = date,
             gender = gender,
             height = height,

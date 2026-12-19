@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -28,7 +27,6 @@ class RegistrationOneFragment : Fragment() {
     private val dataMask by lazy { DataMask() }
 
     private var getName: String? = null
-    private var getLastName: String? = null
     private var getDateOfBirth: String? = null
 
     override fun onAttach(context: Context) {
@@ -42,7 +40,6 @@ class RegistrationOneFragment : Fragment() {
     ): View {
         arguments?.let {
             getName = it.getString(NAME_KEY) ?: ""
-            getLastName = it.getString(LAST_NAME_KEY) ?: ""
             getDateOfBirth = it.getString(DATE_OF_BIRTH_KEY) ?: ""
         }
         _binding = FragmentRegistrationOneBinding.inflate(inflater, container, false)
@@ -63,10 +60,8 @@ class RegistrationOneFragment : Fragment() {
         enabledButton()
         binding.buttonNextRegistration.setOnClickListener {
             val name = binding.editTextNameRegistration.text?.trim().toString()
-            val lastName = binding.editTextLastNameRegistration.text?.trim().toString()
             val dateOfBirth = binding.editDateOfBirth.text?.trim().toString()
-            Log.d("RegistrationOneFragment", "One activity extra: $name, $lastName, $dateOfBirth")
-            launchTwoFragment(name, lastName, dateOfBirth)
+            launchTwoFragment(name, "", dateOfBirth)
         }
 
         binding.imageButtonArrowBack.setOnClickListener {
@@ -78,7 +73,6 @@ class RegistrationOneFragment : Fragment() {
 
     private fun defaultInitEditView() {
         binding.editTextNameRegistration.setText(getName)
-        binding.editTextLastNameRegistration.setText(getLastName)
         binding.editDateOfBirth.setText(getDateOfBirth)
     }
 
@@ -109,8 +103,7 @@ class RegistrationOneFragment : Fragment() {
 
 
     private fun enabledButton() {
-        if (getName?.trim()?.isNotEmpty() == true && getLastName?.trim()
-                ?.isNotEmpty() == true && getDateOfBirth?.trim()?.length == 10
+        if (getName?.trim()?.isNotEmpty() == true && getDateOfBirth?.trim()?.length == 10
         ) {
             binding.buttonNextRegistration.isEnabled = true
         } else {
@@ -119,31 +112,11 @@ class RegistrationOneFragment : Fragment() {
                 override fun afterTextChanged(p0: Editable?) {
                     binding.buttonNextRegistration.isEnabled =
                         ((binding.editTextNameRegistration.text?.length ?: 0) > 0
-                                && (binding.editTextLastNameRegistration.text?.length ?: 0) > 0
                                 && (binding.editDateOfBirth.text?.length ?: 0) == 10)
                 }
 
                 override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
                 override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
-            })
-
-            binding.editTextLastNameRegistration.addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    count: Int,
-                    after: Int
-                ) {
-                }
-
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-                override fun afterTextChanged(s: Editable?) {
-                    Log.d("RegistrationOneFragment", "afterTextChanged")
-                    binding.buttonNextRegistration.isEnabled =
-                        ((binding.editTextLastNameRegistration.text?.length ?: 0) > 0
-                                && (binding.editTextNameRegistration.text?.length ?: 0) > 0
-                                && (binding.editDateOfBirth.text?.length ?: 0) == 10)
-                }
             })
 
             binding.editDateOfBirth.addTextChangedListener(object : TextWatcher {
@@ -152,8 +125,7 @@ class RegistrationOneFragment : Fragment() {
                 override fun afterTextChanged(p0: Editable?) {
                     binding.buttonNextRegistration.isEnabled =
                         ((binding.editDateOfBirth.text?.length ?: 0) == 10
-                                && (binding.editTextNameRegistration.text?.length ?: 0) > 0
-                                && (binding.editTextLastNameRegistration.text?.length ?: 0) > 0)
+                                && (binding.editTextNameRegistration.text?.length ?: 0) > 0)
                 }
             })
         }
