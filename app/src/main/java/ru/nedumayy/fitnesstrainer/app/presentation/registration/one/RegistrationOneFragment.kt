@@ -16,6 +16,7 @@ import ru.nedumayy.fitnesstrainer.app.common.LAST_NAME_KEY
 import ru.nedumayy.fitnesstrainer.app.common.NAME_KEY
 import ru.nedumayy.fitnesstrainer.app.presentation.app.App
 import ru.nedumayy.fitnesstrainer.app.utils.DataMask
+import ru.nedumayy.fitnesstrainer.app.utils.normalizeBirthDate
 import ru.nedumayy.fitnesstrainer.databinding.FragmentRegistrationOneBinding
 
 class RegistrationOneFragment : Fragment() {
@@ -73,7 +74,7 @@ class RegistrationOneFragment : Fragment() {
 
     private fun defaultInitEditView() {
         binding.editTextNameRegistration.setText(getName)
-        binding.editDateOfBirth.setText(getDateOfBirth)
+        binding.editDateOfBirth.setText(getDateOfBirth?.let(::normalizeBirthDate))
     }
 
     private fun onBackFragment() {

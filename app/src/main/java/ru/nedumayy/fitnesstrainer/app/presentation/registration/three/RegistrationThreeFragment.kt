@@ -1,6 +1,5 @@
 package ru.nedumayy.fitnesstrainer.app.presentation.registration.three
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Bundle
 import android.text.Editable
@@ -8,12 +7,10 @@ import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.RadioButton
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import ru.nedumayy.fitnesstrainer.R
-import ru.nedumayy.fitnesstrainer.app.common.CHECKED_ID_KEY
 import ru.nedumayy.fitnesstrainer.app.common.DATE_OF_BIRTH_KEY
 import ru.nedumayy.fitnesstrainer.app.common.GENDER_KEY
 import ru.nedumayy.fitnesstrainer.app.common.HEIGHT_KEY
@@ -22,8 +19,9 @@ import ru.nedumayy.fitnesstrainer.app.common.NAME_KEY
 import ru.nedumayy.fitnesstrainer.app.common.TARGET_WEIGHT_KEY
 import ru.nedumayy.fitnesstrainer.app.common.WEIGHT_KEY
 import ru.nedumayy.fitnesstrainer.app.presentation.app.App
+import ru.nedumayy.fitnesstrainer.app.utils.normalizeHeightValue
+import ru.nedumayy.fitnesstrainer.app.utils.normalizeWeightValue
 import ru.nedumayy.fitnesstrainer.databinding.FragmentRegistrationThreeBinding
-import kotlin.math.floor
 
 
 class RegistrationThreeFragment : Fragment() {
@@ -43,7 +41,6 @@ class RegistrationThreeFragment : Fragment() {
     private var weight: String = ""
     private var targetWeight: String = ""
 
-    private var checkIdSave: Int? = null
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
@@ -57,17 +54,9 @@ class RegistrationThreeFragment : Fragment() {
             lastName = it.getString(LAST_NAME_KEY)
             date = it.getString(DATE_OF_BIRTH_KEY)
             gender = it.getBoolean(GENDER_KEY)
-            checkIdSave = it.getInt(CHECKED_ID_KEY)
-            if (checkIdSave == R.id.kgRadioBtn) {
-                sufWeight = resources.getString(R.string.kg)
-                sufHeight = resources.getString(R.string.sm)
-            } else {
-                sufWeight = resources.getString(R.string.lbs)
-                sufHeight = resources.getString(R.string.ft)
-            }
-            height = it.getString(HEIGHT_KEY)?.replace(sufHeight, "") ?: ""
-            weight = it.getString(WEIGHT_KEY)?.replace(sufWeight, "") ?: ""
-            targetWeight = it.getString(TARGET_WEIGHT_KEY)?.replace(sufWeight, "") ?: ""
+            height = it.getString(HEIGHT_KEY)?.let(::normalizeHeightValue) ?: ""
+            weight = it.getString(WEIGHT_KEY)?.let(::normalizeWeightValue) ?: ""
+            targetWeight = it.getString(TARGET_WEIGHT_KEY)?.let(::normalizeWeightValue) ?: ""
         }
     }
 
@@ -88,17 +77,8 @@ class RegistrationThreeFragment : Fragment() {
     }
 
     private fun defaultInitEditView() {
-        if (checkIdSave == R.id.kgRadioBtn) {
-            binding.switchBtn.check(R.id.kgRadioBtn)
-            binding.tilHeight.suffixText = resources.getString(R.string.sm)
-            binding.tilWeight.suffixText = resources.getString(R.string.kg)
-            binding.tilTarget.suffixText = resources.getString(R.string.kg)
-        } else {
-            binding.switchBtn.check(R.id.lbsRadioBtn)
-            binding.tilHeight.suffixText = resources.getString(R.string.ft)
-            binding.tilWeight.suffixText = resources.getString(R.string.lbs)
-            binding.tilTarget.suffixText = resources.getString(R.string.lbs)
-        }
+        sufWeight = resources.getString(R.string.kg)
+        sufHeight = resources.getString(R.string.sm)
         binding.editTextHeight.setText(height)
         binding.editTextWeight.setText(weight)
         binding.editTextTarget.setText(targetWeight)
@@ -107,9 +87,9 @@ class RegistrationThreeFragment : Fragment() {
     override fun onResume() {
         super.onResume()
 
-        switchButton()
         enabledButton()
         binding.buttonNextRegistration.setOnClickListener {
+            if (!validateMeasurements()) return@setOnClickListener
             height = binding.editTextHeight.text?.trim().toString() + sufHeight
             weight = binding.editTextWeight.text?.trim().toString() + sufWeight
             targetWeight = binding.editTextTarget.text?.trim().toString() + sufWeight
@@ -139,59 +119,6 @@ class RegistrationThreeFragment : Fragment() {
                     launchRegistrationTwoFragment(name, lastName, date, gender)
                 }
             })
-    }
-
-    @SuppressLint("DefaultLocale")
-    private fun switchButton() {
-        binding.switchBtn.setOnCheckedChangeListener { _, checkedId ->
-            requireActivity().findViewById<RadioButton>(checkedId)?.apply {
-                if (checkedId == R.id.lbsRadioBtn) {
-                    binding.tilHeight.suffixText = resources.getString(R.string.ft)
-                    binding.tilWeight.suffixText = resources.getString(R.string.lbs)
-                    binding.tilTarget.suffixText = resources.getString(R.string.lbs)
-                    sufWeight = resources.getString(R.string.lbs)
-                    sufHeight = resources.getString(R.string.ft)
-                    if (binding.editTextHeight.text?.isNotEmpty() == true) {
-                        var h = binding.editTextHeight.text.toString().toFloat() / 30.48
-                        h = floor(h * 100.0) / 100.0
-                        binding.editTextHeight.setText(h.toString())
-                    }
-                    if (binding.editTextWeight.text?.isNotEmpty() == true) {
-                        var w = binding.editTextWeight.text.toString().toFloat() / 2.205
-                        w = floor(w * 100.0) / 100.0
-                        binding.editTextWeight.setText(w.toString())
-                    }
-                    if (binding.editTextTarget.text?.isNotEmpty() == true) {
-                        var t = binding.editTextTarget.text.toString().toFloat() / 2.205
-                        t = floor(t * 100.0) / 100.0
-                        binding.editTextTarget.setText(t.toString())
-                    }
-                    checkIdSave = R.id.lbsRadioBtn
-                } else if (checkedId == R.id.kgRadioBtn) {
-                    binding.tilHeight.suffixText = resources.getString(R.string.sm)
-                    binding.tilWeight.suffixText = resources.getString(R.string.kg)
-                    binding.tilTarget.suffixText = resources.getString(R.string.kg)
-                    sufWeight = resources.getString(R.string.kg)
-                    sufHeight = resources.getString(R.string.sm)
-                    if (binding.editTextHeight.text?.isNotEmpty() == true) {
-                        var h = binding.editTextHeight.text.toString().toFloat() * 30.48
-                        h = floor(h * 100.0) / 100.0
-                        binding.editTextHeight.setText(h.toString())
-                    }
-                    if (binding.editTextWeight.text?.isNotEmpty() == true) {
-                        var w = binding.editTextWeight.text.toString().toFloat() * 2.205
-                        w = floor(w * 100.0) / 100.0
-                        binding.editTextWeight.setText(w.toString())
-                    }
-                    if (binding.editTextTarget.text?.isNotEmpty() == true) {
-                        var t = binding.editTextTarget.text.toString().toFloat() * 2.205
-                        t = floor(t * 100.0) / 100.0
-                        binding.editTextTarget.setText(t.toString())
-                    }
-                    checkIdSave = R.id.kgRadioBtn
-                }
-            }
-        }
     }
 
     private fun launchRegistrationTwoFragment(
@@ -228,7 +155,6 @@ class RegistrationThreeFragment : Fragment() {
         bundle.putString(HEIGHT_KEY, height)
         bundle.putString(WEIGHT_KEY, weight)
         bundle.putString(TARGET_WEIGHT_KEY, targetWeight)
-        checkIdSave?.let { bundle.putInt(CHECKED_ID_KEY, it) }
         findNavController().navigate(
             R.id.action_registrationThreeFragment_to_registrationFourFragment,
             bundle
@@ -237,53 +163,34 @@ class RegistrationThreeFragment : Fragment() {
     }
 
     private fun enabledButton() {
-        if (height.trim().isNotEmpty() && weight.trim().isNotEmpty() && targetWeight.trim()
-                .isNotEmpty()
-        ) {
-            binding.buttonNextRegistration.isEnabled = true
-        } else {
-
-            binding.editTextHeight.addTextChangedListener(object : TextWatcher {
-                override fun afterTextChanged(p0: Editable?) {
-                    binding.buttonNextRegistration.isEnabled =
-                        ((binding.editTextHeight.text?.length ?: 0) > 0
-                                && (binding.editTextWeight.text?.length ?: 0) > 0
-                                && (binding.editTextTarget.text?.length ?: 0) > 0)
-                }
-
-                override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
-                override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
-            })
-
-            binding.editTextWeight.addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    count: Int,
-                    after: Int
-                ) {
-                }
-
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        val fields = listOf(binding.editTextHeight, binding.editTextWeight, binding.editTextTarget)
+        fields.forEach { field ->
+            field.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
                 override fun afterTextChanged(s: Editable?) {
-                    binding.buttonNextRegistration.isEnabled =
-                        ((binding.editTextWeight.text?.length ?: 0) > 0
-                                && (binding.editTextHeight.text?.length ?: 0) > 0
-                                && (binding.editTextTarget.text?.length ?: 0) > 0)
-                }
-            })
-
-            binding.editTextTarget.addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
-                override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
-                override fun afterTextChanged(p0: Editable?) {
-                    binding.buttonNextRegistration.isEnabled =
-                        ((binding.editTextTarget.text?.length ?: 0) > 0
-                                && (binding.editTextHeight.text?.length ?: 0) > 0
-                                && (binding.editTextWeight.text?.length ?: 0) > 0)
+                    binding.buttonNextRegistration.isEnabled = fields.all { it.text?.isNotBlank() == true }
+                    clearMeasurementErrors()
                 }
             })
         }
+        binding.buttonNextRegistration.isEnabled = fields.all { it.text?.isNotBlank() == true }
+    }
+
+    private fun validateMeasurements(): Boolean {
+        val height = binding.editTextHeight.text?.toString()?.replace(',', '.')?.toDoubleOrNull()
+        val weight = binding.editTextWeight.text?.toString()?.replace(',', '.')?.toDoubleOrNull()
+        val target = binding.editTextTarget.text?.toString()?.replace(',', '.')?.toDoubleOrNull()
+        binding.tilHeight.error = if (height == null || height !in MIN_HEIGHT_CM..MAX_HEIGHT_CM) getString(R.string.height_range_error) else null
+        binding.tilWeight.error = if (weight == null || weight !in MIN_WEIGHT_KG..MAX_WEIGHT_KG) getString(R.string.weight_range_error) else null
+        binding.tilTarget.error = if (target == null || target !in MIN_WEIGHT_KG..MAX_WEIGHT_KG) getString(R.string.target_weight_range_error) else null
+        return binding.tilHeight.error == null && binding.tilWeight.error == null && binding.tilTarget.error == null
+    }
+
+    private fun clearMeasurementErrors() {
+        binding.tilHeight.error = null
+        binding.tilWeight.error = null
+        binding.tilTarget.error = null
     }
 
     override fun onDestroyView() {
@@ -293,6 +200,10 @@ class RegistrationThreeFragment : Fragment() {
 
     companion object {
         private const val TAG = "RegistrationThreeFragment"
+        private const val MIN_HEIGHT_CM = 100.0
+        private const val MAX_HEIGHT_CM = 250.0
+        private const val MIN_WEIGHT_KG = 25.0
+        private const val MAX_WEIGHT_KG = 300.0
     }
 
 

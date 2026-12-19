@@ -163,11 +163,10 @@ class SettingsFragment : Fragment() {
                     binding.materialCardView.visibility = View.VISIBLE
                     binding.progressBar.visibility = View.GONE
                     binding.textName.text = it.data.nickname
-                    binding.textNameUser.text = it.data.nickname
-                    binding.textLastNameUser.text = ""
-                    binding.textDate.text = it.data.dateOfBirth
-                    binding.textWeight.text = it.data.weight
-                    binding.textHeight.text = it.data.height
+                    binding.textDate.text = ru.nedumayy.fitnesstrainer.app.utils.normalizeBirthDate(it.data.dateOfBirth)
+                    binding.textWeight.text = ru.nedumayy.fitnesstrainer.app.utils.normalizeWeight(it.data.weight)
+                    binding.textTargetWeight.text = ru.nedumayy.fitnesstrainer.app.utils.normalizeWeight(it.data.targetWeight)
+                    binding.textHeight.text = ru.nedumayy.fitnesstrainer.app.utils.normalizeHeight(it.data.height)
                     binding.textEmail.text = it.data.email
                     if (it.data.gender) {
                         binding.imageViewUser.setImageResource(R.drawable.avatar_male)

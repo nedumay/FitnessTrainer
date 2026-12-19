@@ -32,6 +32,10 @@
     <string name="weight">Weight</string>
     <string name="weight_reg">Weight*</string>
     <string name="target_weight">Target weight*</string>
+    <string name="target_weight_label">Target weight</string>
+    <string name="height_range_error">Enter a height from 100 to 250 cm</string>
+    <string name="weight_range_error">Enter a weight from 25 to 300 kg</string>
+    <string name="target_weight_range_error">Enter a target weight from 25 to 300 kg</string>
     <string name="your_program">Your program is ready!</string>
     <string name="register_in">Register in get access to the Fitness trainer platform</string>
     <string name="create_account">Create an account</string>

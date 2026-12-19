@@ -76,14 +76,21 @@ class NotificationViewModel @Inject constructor(
 
     fun updateNotificationItem(
         id: Int, idUser: String, name: String, hour: Int, minute: Int, days: List<String>,
-        countDay: Int, countWeek: Int
+        countDay: Int, countWeek: Int,
+        onSuccess: (() -> Unit)? = null,
+        onError: ((Exception) -> Unit)? = null
     ) {
         viewModelScope.launch {
             val notificationItem = NotificationDashboard(
                 idUser = idUser, name = name, hour = hour,
                 minute = minute, days = days, countDay = countDay, countWeek = countWeek, id = id
             )
-            updateNotificationItemUseCase.invoke(notificationItem)
+            try {
+                updateNotificationItemUseCase.invoke(notificationItem)
+                onSuccess?.invoke()
+            } catch (e: Exception) {
+                onError?.invoke(e)
+            }
         }
     }
 

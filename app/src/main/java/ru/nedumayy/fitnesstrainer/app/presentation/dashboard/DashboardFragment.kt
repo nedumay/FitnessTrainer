@@ -109,7 +109,7 @@ class DashboardFragment : Fragment() {
     private fun launchEditNotificationFragment(it: NotificationDashboard) {
         val bundle = Bundle()
         bundle.putString(MODE_KEY, EDIT_KEY)
-        bundle.putInt(MODE_KEY, it.id)
+        bundle.putInt(NOTIFICATION_ITEM_ID_KEY, it.id)
         findNavController().navigate(R.id.action_dashboardFragment_to_notificationFragment, bundle)
     }
 

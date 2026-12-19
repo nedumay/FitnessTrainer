@@ -61,6 +61,7 @@ class NotificationFragment : Fragment() {
     private var countDay = 0
     private var countWeek = 0
     private var timeFormat = CLEAR_TIME
+    private var isTimeSelected = false
 
     private var id: Int? = null
     private var screenMode: String? = MODE_UNKNOWN_KEY
@@ -142,13 +143,18 @@ class NotificationFragment : Fragment() {
                         binding.createNotification.text = getString(R.string.save)
 
                         initEditTime(it.data)
+                        isTimeSelected = true
+                        calendar.set(Calendar.HOUR_OF_DAY, it.data.hour)
+                        calendar.set(Calendar.MINUTE, it.data.minute)
+                        calendar.set(Calendar.SECOND, 0)
+                        calendar.set(Calendar.MILLISECOND, 0)
                         initEditDay(it.data)
                         countDay = it.data.countDay
                         listDays = it.data.days as MutableList<String>
                         countWeek = it.data.countWeek
 
                         binding.textViewCountDay.text = "$countDay/7"
-                        binding.createNotification.isEnabled = countDay != 0
+                        binding.createNotification.isEnabled = countDay != 0 && isTimeSelected
                         binding.addTime.isEnabled = countDay != 0
                     }
 
@@ -164,7 +170,7 @@ class NotificationFragment : Fragment() {
             }.launchIn(lifecycleScope)
         }
 
-        binding.createNotification.isEnabled = countDay != 0
+        binding.createNotification.isEnabled = countDay != 0 && isTimeSelected
         setDay()
         onBackFragment()
 
@@ -176,6 +182,8 @@ class NotificationFragment : Fragment() {
         binding.addTime.setOnClickListener {
             setTime()
         }
+
+        binding.createNotification.isEnabled = countDay > 0 && isTimeSelected
 
         // Create notification item or edit notification item
         binding.createNotification.setOnClickListener {
@@ -216,31 +224,36 @@ class NotificationFragment : Fragment() {
                         calendar.get(Calendar.MINUTE)
                     )
                     val name = calendar.time.toString()
+                    val updatedNotification = NotificationDashboard(
+                        id = id ?: 0,
+                        idUser = currentUserId,
+                        name = name,
+                        hour = calendar.get(Calendar.HOUR_OF_DAY),
+                        minute = calendar.get(Calendar.MINUTE),
+                        days = listDays.toList(),
+                        countDay = countDay,
+                        countWeek = countWeek
+                    )
+                    val previousNotification = (viewModel.notificationInfo.value as? Resource.Success)?.data
                     viewModel.updateNotificationItem(
                         id = id ?: 0,
                         idUser = currentUserId,
                         name = name,
                         hour = calendar.get(Calendar.HOUR_OF_DAY),
                         minute = calendar.get(Calendar.MINUTE),
-                        days = listDays,
+                        days = listDays.toList(),
                         countDay = countDay,
-                        countWeek = countWeek
+                        countWeek = countWeek,
+                        onSuccess = {
+                            val appContext = requireContext().applicationContext
+                            previousNotification?.let { AlarmScheduler.cancelAlarmsForReminder(appContext, it) }
+                            AlarmScheduler.scheduleAlarmsForReminder(appContext, updatedNotification)
+                            launchBackDashboard()
+                        },
+                        onError = { error ->
+                            Toast.makeText(requireContext(), error.message ?: "Не удалось сохранить уведомление", Toast.LENGTH_SHORT).show()
+                        }
                     )
-                    val notificationDashboard = NotificationDashboard(
-                        id = id ?: 0,
-                        idUser = currentUserId,
-                        name = name,
-                        hour = calendar.get(Calendar.HOUR_OF_DAY),
-                        minute = calendar.get(Calendar.MINUTE),
-                        days = listDays,
-                        countDay = countDay,
-                        countWeek = countWeek
-                    )
-                    AlarmScheduler.scheduleAlarmsForReminder(
-                        requireContext().applicationContext,
-                        notificationDashboard
-                    )
-                    launchBackDashboard()
                 }
             }
         }
@@ -291,6 +304,7 @@ class NotificationFragment : Fragment() {
             it.minute
         )
         binding.textViewTime.text = timeFormat
+        isTimeSelected = true
     }
 
     private fun initAddDefaultDay() {
@@ -306,6 +320,8 @@ class NotificationFragment : Fragment() {
 
     @SuppressLint("DefaultLocale")
     private fun initAddDefaultTime() {
+        isTimeSelected = false
+        binding.createNotification.isEnabled = false
         val timeFormat = String.format(
             "%02d:%02d",
             calendar.get(Calendar.HOUR_OF_DAY),
@@ -369,7 +385,7 @@ class NotificationFragment : Fragment() {
                 if (countDay != 7) {
                     countDay++
                     binding.textViewCountDay.text = "$countDay/7"
-                    binding.createNotification.isEnabled = countDay != 0
+                    binding.createNotification.isEnabled = countDay != 0 && isTimeSelected
                     binding.addTime.isEnabled = countDay != 0
                 }
             } else if (!isChecked) {
@@ -378,7 +394,7 @@ class NotificationFragment : Fragment() {
                 if (countDay != 0) {
                     countDay--
                     binding.textViewCountDay.text = "$countDay/7"
-                    binding.createNotification.isEnabled = countDay != 0
+                    binding.createNotification.isEnabled = countDay != 0 && isTimeSelected
                     binding.addTime.isEnabled = countDay != 0
                 }
             }
@@ -391,7 +407,7 @@ class NotificationFragment : Fragment() {
                 if (countDay != 7) {
                     countDay++
                     binding.textViewCountDay.text = "$countDay/7"
-                    binding.createNotification.isEnabled = countDay != 0
+                    binding.createNotification.isEnabled = countDay != 0 && isTimeSelected
                     binding.addTime.isEnabled = countDay != 0
                 }
             } else if (!isChecked) {
@@ -400,7 +416,7 @@ class NotificationFragment : Fragment() {
                 if (countDay != 0) {
                     countDay--
                     binding.textViewCountDay.text = "$countDay/7"
-                    binding.createNotification.isEnabled = countDay != 0
+                    binding.createNotification.isEnabled = countDay != 0 && isTimeSelected
                     binding.addTime.isEnabled = countDay != 0
                 }
             }
@@ -414,7 +430,7 @@ class NotificationFragment : Fragment() {
                 if (countDay != 7) {
                     countDay++
                     binding.textViewCountDay.text = "$countDay/7"
-                    binding.createNotification.isEnabled = countDay != 0
+                    binding.createNotification.isEnabled = countDay != 0 && isTimeSelected
                     binding.addTime.isEnabled = countDay != 0
                 }
             } else if (!isChecked) {
@@ -423,7 +439,7 @@ class NotificationFragment : Fragment() {
                 if (countDay != 0) {
                     countDay--
                     binding.textViewCountDay.text = "$countDay/7"
-                    binding.createNotification.isEnabled = countDay != 0
+                    binding.createNotification.isEnabled = countDay != 0 && isTimeSelected
                     binding.addTime.isEnabled = countDay != 0
                 }
             }
@@ -437,7 +453,7 @@ class NotificationFragment : Fragment() {
                 if (countDay != 7) {
                     countDay++
                     binding.textViewCountDay.text = "$countDay/7"
-                    binding.createNotification.isEnabled = countDay != 0
+                    binding.createNotification.isEnabled = countDay != 0 && isTimeSelected
                     binding.addTime.isEnabled = countDay != 0
                 }
             } else if (!isChecked) {
@@ -446,7 +462,7 @@ class NotificationFragment : Fragment() {
                 if (countDay != 0) {
                     countDay--
                     binding.textViewCountDay.text = "$countDay/7"
-                    binding.createNotification.isEnabled = countDay != 0
+                    binding.createNotification.isEnabled = countDay != 0 && isTimeSelected
                     binding.addTime.isEnabled = countDay != 0
                 }
             }
@@ -460,7 +476,7 @@ class NotificationFragment : Fragment() {
                 if (countDay != 7) {
                     countDay++
                     binding.textViewCountDay.text = "$countDay/7"
-                    binding.createNotification.isEnabled = countDay != 0
+                    binding.createNotification.isEnabled = countDay != 0 && isTimeSelected
                     binding.addTime.isEnabled = countDay != 0
                 }
             } else if (!isChecked) {
@@ -469,7 +485,7 @@ class NotificationFragment : Fragment() {
                 if (countDay != 0) {
                     countDay--
                     binding.textViewCountDay.text = "$countDay/7"
-                    binding.createNotification.isEnabled = countDay != 0
+                    binding.createNotification.isEnabled = countDay != 0 && isTimeSelected
                     binding.addTime.isEnabled = countDay != 0
                 }
             }
@@ -482,7 +498,7 @@ class NotificationFragment : Fragment() {
                 if (countDay != 7) {
                     countDay++
                     binding.textViewCountDay.text = "$countDay/7"
-                    binding.createNotification.isEnabled = countDay != 0
+                    binding.createNotification.isEnabled = countDay != 0 && isTimeSelected
                     binding.addTime.isEnabled = countDay != 0
                 }
             } else if (!isChecked) {
@@ -491,7 +507,7 @@ class NotificationFragment : Fragment() {
                 if (countDay != 0) {
                     countDay--
                     binding.textViewCountDay.text = "$countDay/7"
-                    binding.createNotification.isEnabled = countDay != 0
+                    binding.createNotification.isEnabled = countDay != 0 && isTimeSelected
                     binding.addTime.isEnabled = countDay != 0
                 }
             }
@@ -504,7 +520,7 @@ class NotificationFragment : Fragment() {
                 if (countDay != 7) {
                     countDay++
                     binding.textViewCountDay.text = "$countDay/7"
-                    binding.createNotification.isEnabled = countDay != 0
+                    binding.createNotification.isEnabled = countDay != 0 && isTimeSelected
                     binding.addTime.isEnabled = countDay != 0
                 }
             } else if (!isChecked) {
@@ -513,7 +529,7 @@ class NotificationFragment : Fragment() {
                 if (countDay != 0) {
                     countDay--
                     binding.textViewCountDay.text = "$countDay/7"
-                    binding.createNotification.isEnabled = countDay != 0
+                    binding.createNotification.isEnabled = countDay != 0 && isTimeSelected
                     binding.addTime.isEnabled = countDay != 0
                 }
             }
@@ -531,6 +547,9 @@ class NotificationFragment : Fragment() {
                 calendar.set(Calendar.HOUR_OF_DAY, hourOfDay)
                 calendar.set(Calendar.MINUTE, minuteOfDay)
                 calendar.set(Calendar.SECOND, 0)
+                calendar.set(Calendar.MILLISECOND, 0)
+                isTimeSelected = true
+                binding.createNotification.isEnabled = countDay > 0 && isTimeSelected
             },
             calendar.get(Calendar.HOUR_OF_DAY),
             calendar.get(Calendar.MINUTE),
@@ -549,3 +568,4 @@ class NotificationFragment : Fragment() {
         private const val TAG = "NotificationFragment"
     }
 }
+

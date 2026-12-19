@@ -153,7 +153,7 @@ class DetailFragment : Fragment() {
                         cardAreaImage.visibility = View.VISIBLE
 
                         Glide.with(requireContext())
-                            .load(it.data.areaImg)
+                            .load("file:///android_asset/${it.data.areaImg}")
                             .centerCrop()
                             .into(imageViewArea)
 

@@ -7,7 +7,7 @@ import java.util.Locale
 
 /**
  * @author Nedumayy (Samim)
- * Mask to display the date and save the date in the format MM.DD.YYYY
+ * Mask to display the date in the format DD.MM.YYYY
  */
 class DataMask() : TextWatcher {
 
@@ -28,7 +28,7 @@ class DataMask() : TextWatcher {
         val length = digits.length
 
         if(length <= MIN_LENGTH){
-            digits = validateMonth(digits)
+            digits = validateDay(digits)
             updateText = digits
             return
         }
@@ -37,16 +37,16 @@ class DataMask() : TextWatcher {
         }
 
         updateText = if(length <= 4){
-            digits = validateDay(digits.substring(0,2),digits.substring(2))
-            val month = digits.substring(0,2)
-            val day = digits.substring(2)
-            String.format(Locale.US, "%s/%s", month, day)
+            digits = validateMonth(digits.substring(0,2),digits.substring(2))
+            val day = digits.substring(0,2)
+            val month = digits.substring(2)
+            String.format(Locale.US, "%s.%s", day, month)
         } else {
             digits = digits.substring(0,2) + digits.substring(2,4) + validateYear(digits.substring(4))
-            val month = digits.substring(0,2)
-            val day = digits.substring(2,4)
+            val day = digits.substring(0,2)
+            val month = digits.substring(2,4)
             val year = digits.substring(4)
-            String.format(Locale.US, "%s/%s/%s", month,day,year)
+            String.format(Locale.US, "%s.%s.%s", day,month,year)
         }
     }
 
@@ -87,15 +87,25 @@ class DataMask() : TextWatcher {
         return year
     }
 
-    private fun validateMonth(month: String):String{
-        if(month.length == 1 && month.toInt() in 2..9 ){
-            return "0$month"
+    private fun validateDay(day: String):String{
+        if(day.length == 1 && day.toInt() in 2..9 ){
+            return "0$day"
         }
 
-        if(month.length == 2 && month.toInt() > 12){
-            return month.substring(0,1)
+        if(day.length == 2 && day.toInt() > 31){
+            return day.substring(0,1)
         }
-        return month
+        return day
+    }
+
+    private fun validateMonth(day: String, month: String):String{
+        if(month.length == 1 && month.toInt() in 2..9){
+            return "$day" + "0$month"
+        }
+        if(month.length == 2 && month.toInt() > 12){
+            return "$day" + month.substring(0,1)
+        }
+        return "$day$month"
     }
 
     override fun afterTextChanged(editable: Editable) {

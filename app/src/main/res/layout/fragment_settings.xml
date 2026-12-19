@@ -97,76 +97,6 @@
             app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
-            android:id="@+id/tlName"
-            style="@style/settings_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="24dp"
-            android:text="@string/name"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/textMyProfile" />
-
-        <TextView
-            android:id="@+id/textNameUser"
-            style="@style/settings_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:layout_marginEnd="16dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/textMyProfile"
-            tools:text="Pavel" />
-
-        <com.google.android.material.divider.MaterialDivider
-            android:id="@+id/divName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:dividerColor="@color/white_D"
-            app:dividerInsetEnd="16dp"
-            app:dividerInsetStart="16dp"
-            app:dividerThickness="2dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tlName" />
-
-        <TextView
-            android:id="@+id/tlLastName"
-            style="@style/settings_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="24dp"
-            android:text="@string/last_name"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/divName" />
-
-        <TextView
-            android:id="@+id/textLastNameUser"
-            style="@style/settings_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:layout_marginEnd="16dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/divName"
-            tools:text="Surodeykin" />
-
-        <com.google.android.material.divider.MaterialDivider
-            android:id="@+id/divLastName"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:dividerColor="@color/white_D"
-            app:dividerInsetEnd="16dp"
-            app:dividerInsetStart="16dp"
-            app:dividerThickness="2dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tlLastName" />
-
-        <TextView
             android:id="@+id/tlDate"
             style="@style/settings_text"
             android:layout_width="wrap_content"
@@ -175,7 +105,7 @@
             android:layout_marginTop="24dp"
             android:text="@string/date_of_birth"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/divLastName" />
+            app:layout_constraintTop_toBottomOf="@+id/textMyProfile" />
 
         <TextView
             android:id="@+id/textDate"
@@ -185,7 +115,7 @@
             android:layout_marginTop="24dp"
             android:layout_marginEnd="16dp"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/divLastName"
+            app:layout_constraintTop_toBottomOf="@+id/textMyProfile"
             tools:text="03/31/1982" />
 
         <com.google.android.material.divider.MaterialDivider
@@ -237,6 +167,41 @@
             app:layout_constraintTop_toBottomOf="@+id/tlWeight" />
 
         <TextView
+            android:id="@+id/tlTargetWeight"
+            style="@style/settings_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="24dp"
+            android:text="@string/target_weight_label"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/divCountry" />
+
+        <TextView
+            android:id="@+id/textTargetWeight"
+            style="@style/settings_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginEnd="16dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/divCountry"
+            tools:text="65 кг" />
+
+        <com.google.android.material.divider.MaterialDivider
+            android:id="@+id/divTargetWeight"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            app:dividerColor="@color/white_D"
+            app:dividerInsetEnd="16dp"
+            app:dividerInsetStart="16dp"
+            app:dividerThickness="2dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/tlTargetWeight" />
+
+        <TextView
             android:id="@+id/tlHeight"
             style="@style/settings_text"
             android:layout_width="wrap_content"
@@ -245,7 +210,7 @@
             android:layout_marginTop="24dp"
             android:text="@string/height"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/divCountry" />
+            app:layout_constraintTop_toBottomOf="@+id/divTargetWeight" />
 
         <TextView
             android:id="@+id/textHeight"
@@ -255,7 +220,7 @@
             android:layout_marginTop="24dp"
             android:layout_marginEnd="16dp"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/divCountry"
+            app:layout_constraintTop_toBottomOf="@+id/divTargetWeight"
             tools:text="170 см" />
 
         <com.google.android.material.divider.MaterialDivider

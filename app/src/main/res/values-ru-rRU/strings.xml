@@ -33,6 +33,10 @@
     <string name="weight">Вес</string>
     <string name="weight_reg">Вес*</string>
     <string name="target_weight">Желаемый вес*</string>
+    <string name="target_weight_label">Желаемый вес</string>
+    <string name="height_range_error">Введите рост от 100 до 250 см</string>
+    <string name="weight_range_error">Введите вес от 25 до 300 кг</string>
+    <string name="target_weight_range_error">Введите желаемый вес от 25 до 300 кг</string>
     <string name="your_program">Ваша программа готова!</string>
     <string name="register_in">Зарегистрируйтесь и получите доступ к платформе Fitness trainer</string>
     <string name="create_account">Создать аккаунт</string>
