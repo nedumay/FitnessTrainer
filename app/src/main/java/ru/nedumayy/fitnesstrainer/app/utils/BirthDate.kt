@@ -15,3 +15,7 @@ private val birthDateDisplayFormat = DateTimeFormatter.ofPattern("dd.MM.uuuu")
 fun normalizeBirthDate(value: String): String = birthDateFormats.firstNotNullOfOrNull { format ->
     runCatching { LocalDate.parse(value.trim(), format).format(birthDateDisplayFormat) }.getOrNull()
 } ?: value
+
+fun isValidBirthDate(value: String): Boolean = birthDateFormats.any { format ->
+    runCatching { LocalDate.parse(value.trim(), format) }.isSuccess
+}

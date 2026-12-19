@@ -12,8 +12,10 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import ru.nedumayy.fitnesstrainer.R
 import ru.nedumayy.fitnesstrainer.app.common.Resource
@@ -22,8 +24,7 @@ import ru.nedumayy.fitnesstrainer.app.common.USER_SHARED_PREF_KEY
 import ru.nedumayy.fitnesstrainer.app.presentation.app.App
 import ru.nedumayy.fitnesstrainer.app.presentation.factory.ViewModelFactory
 import ru.nedumayy.fitnesstrainer.databinding.FragmentSettingsBinding
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 
@@ -137,45 +138,49 @@ class SettingsFragment : Fragment() {
     }
 
     private fun userInfoObserver() {
-        viewModel.userInfo.onEach {
-            when (it) {
-                is Resource.Loading -> {
-                    Log.d("Account user", "Loading: $it")
-                    binding.constraintLayout.visibility = View.GONE
-                    binding.materialCardView.visibility = View.GONE
-                    binding.progressBar.visibility = View.VISIBLE
-                }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.userInfo.collect { userInfo ->
+                    when (val state = userInfo) {
+                        is Resource.Loading -> {
+                            Log.d("Account user", "Loading: $state")
+                            binding.constraintLayout.visibility = View.GONE
+                            binding.materialCardView.visibility = View.GONE
+                            binding.progressBar.visibility = View.VISIBLE
+                        }
 
-                is Resource.Error -> {
-                    Log.d("Account user", "Error: $it")
-                    binding.constraintLayout.visibility = View.GONE
-                    binding.materialCardView.visibility = View.GONE
-                    binding.progressBar.visibility = View.GONE
-                    Toast.makeText(requireContext(), it.message, Toast.LENGTH_SHORT).show()
-                    userIdSharedPreferences.edit().clear().apply()
-                    viewModel.signOut()
-                    launchLoginFragment()
-                }
+                        is Resource.Error -> {
+                            Log.d("Account user", "Error: $state")
+                            binding.constraintLayout.visibility = View.GONE
+                            binding.materialCardView.visibility = View.GONE
+                            binding.progressBar.visibility = View.GONE
+                            Toast.makeText(requireContext(), state.message, Toast.LENGTH_SHORT).show()
+                            userIdSharedPreferences.edit().clear().apply()
+                            viewModel.signOut()
+                            launchLoginFragment()
+                        }
 
-                is Resource.Success -> {
-                    Log.d("Account user", "Success: $it")
-                    binding.constraintLayout.visibility = View.VISIBLE
-                    binding.materialCardView.visibility = View.VISIBLE
-                    binding.progressBar.visibility = View.GONE
-                    binding.textName.text = it.data.nickname
-                    binding.textDate.text = ru.nedumayy.fitnesstrainer.app.utils.normalizeBirthDate(it.data.dateOfBirth)
-                    binding.textWeight.text = ru.nedumayy.fitnesstrainer.app.utils.normalizeWeight(it.data.weight)
-                    binding.textTargetWeight.text = ru.nedumayy.fitnesstrainer.app.utils.normalizeWeight(it.data.targetWeight)
-                    binding.textHeight.text = ru.nedumayy.fitnesstrainer.app.utils.normalizeHeight(it.data.height)
-                    binding.textEmail.text = it.data.email
-                    if (it.data.gender) {
-                        binding.imageViewUser.setImageResource(R.drawable.avatar_male)
-                    } else {
-                        binding.imageViewUser.setImageResource(R.drawable.avatar_female)
+                        is Resource.Success -> {
+                            Log.d("Account user", "Success: $state")
+                            binding.constraintLayout.visibility = View.VISIBLE
+                            binding.materialCardView.visibility = View.VISIBLE
+                            binding.progressBar.visibility = View.GONE
+                            binding.textName.text = state.data.nickname
+                            binding.textDate.text = ru.nedumayy.fitnesstrainer.app.utils.normalizeBirthDate(state.data.dateOfBirth)
+                            binding.textWeight.text = ru.nedumayy.fitnesstrainer.app.utils.normalizeWeight(state.data.weight)
+                            binding.textTargetWeight.text = ru.nedumayy.fitnesstrainer.app.utils.normalizeWeight(state.data.targetWeight)
+                            binding.textHeight.text = ru.nedumayy.fitnesstrainer.app.utils.normalizeHeight(state.data.height)
+                            binding.textEmail.text = state.data.email
+                            if (state.data.gender) {
+                                binding.imageViewUser.setImageResource(R.drawable.avatar_male)
+                            } else {
+                                binding.imageViewUser.setImageResource(R.drawable.avatar_female)
+                            }
+                        }
                     }
                 }
             }
-        }.launchIn(lifecycleScope)
+        }
     }
 
     private fun launchLoginFragment() {

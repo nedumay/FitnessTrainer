@@ -37,6 +37,7 @@
     <string name="height_range_error">Введите рост от 100 до 250 см</string>
     <string name="weight_range_error">Введите вес от 25 до 300 кг</string>
     <string name="target_weight_range_error">Введите желаемый вес от 25 до 300 кг</string>
+    <string name="invalid_birth_date">Введите корректную дату рождения</string>
     <string name="your_program">Ваша программа готова!</string>
     <string name="register_in">Зарегистрируйтесь и получите доступ к платформе Fitness trainer</string>
     <string name="create_account">Создать аккаунт</string>
@@ -66,6 +67,17 @@
     <string name="workout_schedule">Расписание тренировок</string>
     <string name="workouts_completed_this_week">Количество тренировок на этой недели -</string>
     <string name="daily_trainings">Тренировки</string>
+    <string name="meditation">Медитация</string>
+    <string name="meditation_subtitle">Пауза для восстановления и спокойствия</string>
+    <string name="meditation_duration">Длительность (минуты):</string>
+    <string name="meditation_intro">Пять минут, чтобы расслабиться и восстановиться после тренировки.</string>
+    <string name="meditation_guidance">Устройтесь удобно сидя или лёжа. Дышите медленно и замечайте, как мышцы расслабляются с каждым выдохом.</string>
+    <string name="meditation_guidance_active">Мягко вдохните. Медленно выдохните и расслабьте плечи, ноги и спину.</string>
+    <string name="meditation_start">Начать</string>
+    <string name="meditation_pause">Пауза</string>
+    <string name="meditation_resume">Продолжить</string>
+    <string name="meditation_reset">Начать заново</string>
+    <string name="meditation_complete">Практика завершена. Побудьте немного в покое перед возвращением к делам.</string>
     <string name="click_to_start">Нажмите, чтобы начать</string>
     <string name="back_to_home">Вернуться</string>
     <string name="alerts">Оповещение</string>

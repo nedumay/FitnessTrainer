@@ -87,6 +87,10 @@ class DashboardFragment : Fragment() {
             launchLevelFragment()
         }
 
+        binding.cardMeditation.setOnClickListener {
+            findNavController().navigate(R.id.action_dashboardFragment_to_meditationFragment)
+        }
+
         binding.addScheduleButton.setOnClickListener {
             launchAddNotificationFragment()
         }
@@ -127,6 +131,7 @@ class DashboardFragment : Fragment() {
                     is Resource.Loading -> {
                         Log.d("Account user", "Loading: $it")
                         binding.cardClickToStart.visibility = View.GONE
+                        binding.cardMeditation.visibility = View.GONE
                         binding.notificationRecyclerView.visibility = View.GONE
                         binding.addScheduleButton.visibility = View.GONE
                         binding.progressBar.visibility = View.VISIBLE
@@ -135,6 +140,7 @@ class DashboardFragment : Fragment() {
                     is Resource.Success -> {
                         Log.d("Account user", "Success: $it")
                         binding.cardClickToStart.visibility = View.VISIBLE
+                        binding.cardMeditation.visibility = View.VISIBLE
                         binding.notificationRecyclerView.visibility = View.VISIBLE
                         binding.addScheduleButton.visibility = View.VISIBLE
                         binding.progressBar.visibility = View.GONE
@@ -143,6 +149,7 @@ class DashboardFragment : Fragment() {
                     is Resource.Error -> {
                         Log.d("Account user", "Error: $it")
                         binding.cardClickToStart.visibility = View.GONE
+                        binding.cardMeditation.visibility = View.GONE
                         binding.notificationRecyclerView.visibility = View.GONE
                         binding.addScheduleButton.visibility = View.GONE
                         binding.progressBar.visibility = View.GONE

@@ -17,6 +17,7 @@ import ru.nedumayy.fitnesstrainer.app.common.NAME_KEY
 import ru.nedumayy.fitnesstrainer.app.presentation.app.App
 import ru.nedumayy.fitnesstrainer.app.utils.DataMask
 import ru.nedumayy.fitnesstrainer.app.utils.normalizeBirthDate
+import ru.nedumayy.fitnesstrainer.app.utils.isValidBirthDate
 import ru.nedumayy.fitnesstrainer.databinding.FragmentRegistrationOneBinding
 
 class RegistrationOneFragment : Fragment() {
@@ -62,6 +63,10 @@ class RegistrationOneFragment : Fragment() {
         binding.buttonNextRegistration.setOnClickListener {
             val name = binding.editTextNameRegistration.text?.trim().toString()
             val dateOfBirth = binding.editDateOfBirth.text?.trim().toString()
+            if (!isValidBirthDate(dateOfBirth)) {
+                binding.editDateOfBirth.error = getString(R.string.invalid_birth_date)
+                return@setOnClickListener
+            }
             launchTwoFragment(name, "", dateOfBirth)
         }
 
@@ -111,6 +116,7 @@ class RegistrationOneFragment : Fragment() {
 
             binding.editTextNameRegistration.addTextChangedListener(object : TextWatcher {
                 override fun afterTextChanged(p0: Editable?) {
+                    binding.editDateOfBirth.error = null
                     binding.buttonNextRegistration.isEnabled =
                         ((binding.editTextNameRegistration.text?.length ?: 0) > 0
                                 && (binding.editDateOfBirth.text?.length ?: 0) == 10)
@@ -124,6 +130,7 @@ class RegistrationOneFragment : Fragment() {
                 override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
                 override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
                 override fun afterTextChanged(p0: Editable?) {
+                    binding.editDateOfBirth.error = null
                     binding.buttonNextRegistration.isEnabled =
                         ((binding.editDateOfBirth.text?.length ?: 0) == 10
                                 && (binding.editTextNameRegistration.text?.length ?: 0) > 0)

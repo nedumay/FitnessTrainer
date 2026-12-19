@@ -36,6 +36,7 @@
     <string name="height_range_error">Enter a height from 100 to 250 cm</string>
     <string name="weight_range_error">Enter a weight from 25 to 300 kg</string>
     <string name="target_weight_range_error">Enter a target weight from 25 to 300 kg</string>
+    <string name="invalid_birth_date">Enter a valid date of birth</string>
     <string name="your_program">Your program is ready!</string>
     <string name="register_in">Register in get access to the Fitness trainer platform</string>
     <string name="create_account">Create an account</string>
@@ -65,6 +66,17 @@
     <string name="workout_schedule">Workout schedule</string>
     <string name="workouts_completed_this_week">Number of workouts this week -</string>
     <string name="daily_trainings">Daily trainings</string>
+    <string name="meditation">Meditation</string>
+    <string name="meditation_subtitle">Take a mindful recovery break</string>
+    <string name="meditation_duration">Duration (minutes):</string>
+    <string name="meditation_intro">A five-minute pause to relax and recover after training.</string>
+    <string name="meditation_guidance">Sit or lie comfortably. Breathe slowly and notice how your muscles soften with each exhale.</string>
+    <string name="meditation_guidance_active">Breathe in gently. Breathe out slowly and let your shoulders, legs, and back relax.</string>
+    <string name="meditation_start">Start</string>
+    <string name="meditation_pause">Pause</string>
+    <string name="meditation_resume">Continue</string>
+    <string name="meditation_reset">Start over</string>
+    <string name="meditation_complete">Session complete. Take a moment before returning to your day.</string>
     <string name="click_to_start">Click to start</string>
     <string name="back_to_home">Back to home</string>
     <string name="alerts">Alerts</string>
